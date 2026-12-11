@@ -29,17 +29,26 @@ def _safe_json(data: object) -> str:
     )
 
 
-def render_html(report: Report) -> str:
+def report_rules_payload() -> dict[str, dict[str, str]]:
+    """Rule names and plain-language explanations, shown next to findings."""
     pack = load_rule_pack()
-    rules = {
+    return {
         rule.id: {"name": rule.name, "explanation": " ".join(rule.explanation.split())}
         for rule in pack.rules
     }
-    payload = {"report": report.model_dump(mode="json"), "rules": rules}
+
+
+def render_html(report: Report) -> str:
+    webui = resources.files("agentlens.webui")
+    css = webui.joinpath("report-view.css").read_text(encoding="utf-8")
+    js = webui.joinpath("report-view.js").read_text(encoding="utf-8")
+    assert "</script" not in js.lower() and "</style" not in css.lower()
+    payload = {"report": report.model_dump(mode="json"), "rules": report_rules_payload()}
     template = (
         resources.files("agentlens.reporting").joinpath("viewer.html").read_text(encoding="utf-8")
     )
-    # One substitution only; the page title is set from the data by JavaScript.
-    before, marker, after = template.partition(_PLACEHOLDER)
+    # Trusted code first; the (escaped) data last, with exactly one substitution.
+    page = template.replace("/*__AGENTLENS_CSS__*/", css).replace("/*__AGENTLENS_JS__*/", js)
+    before, marker, after = page.partition(_PLACEHOLDER)
     assert marker, "viewer.html is missing the data placeholder"
     return before + _safe_json(payload) + after

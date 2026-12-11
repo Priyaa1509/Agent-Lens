@@ -1,0 +1,50 @@
+/* Web UI shell. Colors and base components come from report-view.css. */
+.mainnav { display: flex; gap: 2px; flex-wrap: wrap; }
+.mainnav button, .mainnav a {
+  background: none; border: none; color: var(--muted); padding: 6px 10px; border-radius: 6px;
+  cursor: pointer; text-decoration: none; font-size: 14px;
+}
+.mainnav button[aria-current="page"] { color: var(--text); background: var(--panel-2); font-weight: 600; }
+.mainnav button:hover, .mainnav a:hover { color: var(--text); }
+main.wrap { padding-top: 20px; padding-bottom: 20px; }
+h2 { font-size: 20px; margin: 4px 0 8px; }
+.input-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; box-shadow: var(--shadow); }
+.input-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+.dropzone {
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-start; justify-content: center;
+  border: 2px dashed var(--border); border-radius: 10px; padding: 22px; cursor: pointer; min-height: 130px;
+  background: var(--panel-2);
+}
+.dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
+.dropzone input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.dz-title { font-weight: 600; }
+.dz-sub, .hint { color: var(--muted); font-size: 13px; }
+.dz-file { font-family: var(--mono); font-size: 13px; margin-top: 6px; overflow-wrap: anywhere; }
+.field { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.field:first-child { margin-top: 0; }
+.field label { font-size: 13px; color: var(--muted); }
+.field select { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); }
+.actions { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.busy { color: var(--muted); font-size: 14px; }
+#error:not(:empty) { margin-top: 14px; }
+.alert { border: 1px solid var(--fail); border-left-width: 4px; border-radius: 10px; background: var(--panel); padding: 12px 14px; }
+.alert h3 { margin: 0 0 6px; font-size: 15px; color: var(--fail); }
+.alert dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; margin: 0; font-size: 14px; }
+.alert dt { color: var(--muted); }
+.alert dd { margin: 0; overflow-wrap: anywhere; }
+#detection-card:not(:empty), #result-actions:not(:empty), #redaction:not(:empty) { margin-top: 16px; }
+.result-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 12px; }
+.result-bar .label { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-right: 4px; }
+.adapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.adapter-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.adapter-card h3 { margin: 0; font-size: 15px; }
+.adapter-card p { margin: 0; font-size: 14px; }
+.adapter-card .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.adapter-card .grow { flex: 1; }
+@media (max-width: 760px) {
+  .input-grid { grid-template-columns: 1fr; }
+}
