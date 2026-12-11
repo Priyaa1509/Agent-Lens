@@ -1,0 +1,6 @@
+schema_version: "1.0"
+description: Clean run; correctness cannot be judged without a reference answer.
+reviewed: true
+benign: true
+expected_findings: []
+expected_not_evaluated: [EVL-003]

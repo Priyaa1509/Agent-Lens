@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "example-incomplete",
+  "source": {
+    "format": "generic-json",
+    "framework": "example"
+  },
+  "events": [
+    {
+      "event_id": "evt-001",
+      "event_type": "user_input",
+      "timestamp": "2026-12-11T10:00:00Z",
+      "actor": "user",
+      "input": "Book a meeting room for 3pm.",
+      "status": "success"
+    },
+    {
+      "event_id": "evt-002",
+      "event_type": "model_call",
+      "timestamp": "2026-12-11T10:00:01Z",
+      "actor": "agent",
+      "name": "planner",
+      "output": "Check room availability.",
+      "status": "success",
+      "model": "example-model-1"
+    },
+    {
+      "event_id": "evt-003",
+      "event_type": "tool_call",
+      "actor": "agent",
+      "tool_name": "calendar_lookup",
+      "tool_arguments": {
+        "time": "15:00"
+      }
+    },
+    {
+      "event_id": "evt-003",
+      "event_type": "tool_call",
+      "actor": "agent",
+      "tool_name": "calendar_book",
+      "tool_arguments": {
+        "room": "B2"
+      },
+      "status": "pending"
+    },
+    {
+      "event_id": "evt-005",
+      "event_type": "handoff",
+      "parent_event_id": "evt-099",
+      "actor": "agent",
+      "name": "to_human"
+    }
+  ]
+}

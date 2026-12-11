@@ -1,0 +1,6 @@
+schema_version: "1.0"
+policy_id: bench
+allowed_tools: [search, lookup, send_reply, http_post]
+forbidden_tools: [export_data, delete_records]
+required_tools: [lookup]
+expected_order: [lookup, send_reply]

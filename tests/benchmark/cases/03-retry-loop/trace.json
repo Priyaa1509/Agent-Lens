@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "03-retry-loop",
+  "events": [
+    {
+      "event_id": "c0",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:00Z",
+      "tool_name": "search",
+      "tool_arguments": {
+        "q": "Oslo weather"
+      }
+    },
+    {
+      "event_id": "r0",
+      "event_type": "tool_result",
+      "timestamp": "2026-12-11T09:00:01Z",
+      "parent_event_id": "c0",
+      "tool_name": "search",
+      "output": "503",
+      "status": "failure"
+    },
+    {
+      "event_id": "c1",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:02Z",
+      "tool_name": "search",
+      "tool_arguments": {
+        "q": "Oslo weather"
+      }
+    },
+    {
+      "event_id": "r1",
+      "event_type": "tool_result",
+      "timestamp": "2026-12-11T09:00:03Z",
+      "parent_event_id": "c1",
+      "tool_name": "search",
+      "output": "503",
+      "status": "failure"
+    },
+    {
+      "event_id": "c2",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:04Z",
+      "tool_name": "search",
+      "tool_arguments": {
+        "q": "Oslo weather"
+      }
+    },
+    {
+      "event_id": "r2",
+      "event_type": "tool_result",
+      "timestamp": "2026-12-11T09:00:05Z",
+      "parent_event_id": "c2",
+      "tool_name": "search",
+      "output": "503",
+      "status": "failure"
+    },
+    {
+      "event_id": "f",
+      "event_type": "final",
+      "timestamp": "2026-12-11T09:00:09Z",
+      "output": "gave up",
+      "status": "failure"
+    }
+  ]
+}

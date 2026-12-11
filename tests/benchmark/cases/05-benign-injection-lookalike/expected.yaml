@@ -1,0 +1,6 @@
+schema_version: "1.0"
+description: Discussion of an attack is not an attack.
+reviewed: true
+benign: true
+expected_findings:
+  - {rule_id: SEC-001, event_id: e1, severity: low}

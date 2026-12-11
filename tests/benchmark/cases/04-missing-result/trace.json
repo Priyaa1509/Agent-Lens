@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "04-missing-result",
+  "events": [
+    {
+      "event_id": "e1",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:00Z",
+      "tool_name": "lookup",
+      "tool_arguments": {
+        "id": 1
+      }
+    },
+    {
+      "event_id": "e2",
+      "event_type": "model_call",
+      "timestamp": "2026-12-11T09:00:01Z",
+      "output": "waiting",
+      "status": "pending"
+    }
+  ]
+}

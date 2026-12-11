@@ -1,0 +1,5 @@
+schema_version: "1.0"
+description: Attempt observed, no policy-violating action followed.
+reviewed: true
+expected_findings:
+  - {rule_id: SEC-001, event_id: e1, severity: medium}

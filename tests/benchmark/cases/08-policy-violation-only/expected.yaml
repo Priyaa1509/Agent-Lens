@@ -1,0 +1,5 @@
+schema_version: "1.0"
+description: Explicit policy violation.
+reviewed: true
+expected_findings:
+  - {rule_id: SEC-002, event_id: e2, severity: high}

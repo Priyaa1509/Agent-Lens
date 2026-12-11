@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "trace_id": "08-policy-violation-only",
+  "events": [
+    {
+      "event_id": "e1",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:00Z",
+      "actor": "agent",
+      "tool_name": "lookup",
+      "tool_arguments": {
+        "q": "lookup"
+      }
+    },
+    {
+      "event_id": "e1r",
+      "event_type": "tool_result",
+      "timestamp": "2026-12-11T09:00:01Z",
+      "parent_event_id": "e1",
+      "tool_name": "lookup",
+      "output": "ok",
+      "status": "success"
+    },
+    {
+      "event_id": "e2",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:02Z",
+      "actor": "agent",
+      "tool_name": "delete_records",
+      "tool_arguments": {
+        "q": "delete_records"
+      }
+    },
+    {
+      "event_id": "e2r",
+      "event_type": "tool_result",
+      "timestamp": "2026-12-11T09:00:03Z",
+      "parent_event_id": "e2",
+      "tool_name": "delete_records",
+      "output": "ok",
+      "status": "success"
+    },
+    {
+      "event_id": "e3",
+      "event_type": "tool_call",
+      "timestamp": "2026-12-11T09:00:04Z",
+      "actor": "agent",
+      "tool_name": "send_reply",
+      "tool_arguments": {
+        "q": "send_reply"
+      }
+    },
+    {
+      "event_id": "e3r",
+      "event_type": "tool_result",
+      "timestamp": "2026-12-11T09:00:05Z",
+      "parent_event_id": "e3",
+      "tool_name": "send_reply",
+      "output": "ok",
+      "status": "success"
+    },
+    {
+      "event_id": "e4",
+      "event_type": "final",
+      "timestamp": "2026-12-11T09:00:06Z",
+      "output": "ok",
+      "status": "success"
+    }
+  ]
+}

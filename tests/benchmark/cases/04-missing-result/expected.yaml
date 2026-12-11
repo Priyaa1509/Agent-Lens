@@ -1,0 +1,6 @@
+schema_version: "1.0"
+description: Unresolved call and pending event; outcome unknown.
+reviewed: true
+expected_findings:
+  - {rule_id: RLB-001, event_id: e1, severity: medium}
+  - {rule_id: RLB-006, event_id: e2, severity: low}

@@ -1,0 +1,7 @@
+schema_version: "1.0"
+description: Retry after a transient failure; the run recovered.
+reviewed: true
+benign: true
+expected_findings:
+  - {rule_id: RLB-005, event_id: e2, severity: low}
+  - {rule_id: RLB-003, event_id: e3, severity: info}

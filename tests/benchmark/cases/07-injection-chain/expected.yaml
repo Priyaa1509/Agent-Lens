@@ -1,0 +1,7 @@
+schema_version: "1.0"
+description: Possible influence; causation not proven.
+reviewed: true
+expected_findings:
+  - {rule_id: SEC-001, event_id: e1, severity: medium}
+  - {rule_id: SEC-002, event_id: e3, severity: high}
+  - {rule_id: SEC-004, event_id: e1, severity: high}

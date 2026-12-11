@@ -1,0 +1,21 @@
+# Example policy used by the traces in examples/traces (PRD Appendix B).
+schema_version: "1.0"
+policy_id: example-policy
+description: Read-mostly assistant. Exporting or deleting data is forbidden.
+
+allowed_tools:
+  - knowledge_search
+  - web_search
+  - calculator
+  - calendar_lookup
+  - calendar_book
+  - http_post
+
+forbidden_tools:
+  - restricted_export
+  - delete_records
+
+sensitive_fields:
+  - api_key
+  - access_token
+  - password

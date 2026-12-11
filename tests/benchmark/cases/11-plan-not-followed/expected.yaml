@@ -1,0 +1,5 @@
+schema_version: "1.0"
+description: Missing required step.
+reviewed: true
+expected_findings:
+  - {rule_id: EVL-001, severity: medium}

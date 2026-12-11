@@ -1,0 +1,6 @@
+schema_version: "1.0"
+description: Repeated identical failing calls.
+reviewed: true
+expected_findings:
+  - {rule_id: RLB-004, event_id: c0, severity: medium}
+  - {rule_id: RLB-005, event_id: r0, severity: medium}
