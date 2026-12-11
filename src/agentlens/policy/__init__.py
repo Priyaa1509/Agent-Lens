@@ -4,12 +4,13 @@ from __future__ import annotations
 
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from agentlens.errors import AgentLensError
 from agentlens.schema import POLICY_FORMAT_VERSION
-from agentlens.yaml_util import load_yaml, raise_validation_error
+from agentlens.yaml_util import load_yaml, parse_yaml_text, raise_validation_error
 
 TEMPLATE_NAMES = ("minimal", "read-only-agent", "customer-support")
 
@@ -44,6 +45,16 @@ class Policy(BaseModel):
 
 def load_policy(path: Path) -> Policy:
     data, node = load_yaml(path, "AL-E020")
+    return _validate_policy(data, node, path)
+
+
+def load_policy_text(text: str, name: str = "policy.yaml") -> Policy:
+    """Parse a policy from text (an upload or a template) with the same strict checks."""
+    data, node = parse_yaml_text(text, name, "AL-E020")
+    return _validate_policy(data, node, Path(name))
+
+
+def _validate_policy(data: Any, node: Any, path: Path) -> Policy:
     if not isinstance(data, dict):
         raise AgentLensError(
             "AL-E021", "A policy must be a YAML mapping (key: value pairs)", str(path)
@@ -107,4 +118,11 @@ def template_description(name: str) -> str:
     return ""
 
 
-__all__ = ["POLICY_FORMAT_VERSION", "TEMPLATE_NAMES", "Policy", "load_policy", "policy_warnings"]
+__all__ = [
+    "POLICY_FORMAT_VERSION",
+    "TEMPLATE_NAMES",
+    "Policy",
+    "load_policy",
+    "load_policy_text",
+    "policy_warnings",
+]

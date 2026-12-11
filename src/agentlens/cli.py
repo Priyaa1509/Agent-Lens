@@ -58,6 +58,8 @@ Getting started (no configuration needed):
   agentlens analyze path/to/trace.json Analyze your own trace (format auto-detected)
   agentlens init                       Create agentlens.toml and a starter policy.yaml
   agentlens ui path/to/trace.json      Open the interactive HTML report in your browser
+  agentlens serve --open               Start the local web UI and HTTP API
+  agentlens adapters                   List the supported trace formats
 
 More: agentlens --help    Explain any code: agentlens explain SEC-002
 """
@@ -573,6 +575,100 @@ def doctor() -> None:
     _say("Local model: not used (model-assisted analysis is not part of this version)")
     _say(f"Color output: {'off' if 'NO_COLOR' in os.environ or _STATE['no_color'] else 'on'}")
     _say("Network access: none. AgentLens never uploads traces.")
+
+
+@app.command()
+def adapters() -> None:
+    """List every supported trace format and where its mapping comes from."""
+    from agentlens.adapters import ADAPTERS
+
+    table = Table(title=f"{len(ADAPTERS)} supported trace formats (auto-detected)")
+    for column in ("name", "title", "origin", "framework"):
+        table.add_column(column)
+    for adapter in ADAPTERS:
+        origin = "AgentDebugX (ported)" if adapter.origin == "agentdebugx" else "AgentLens"
+        table.add_row(adapter.name, escape(adapter.title), origin, escape(adapter.framework))
+    console().print(table)
+    _say("Force one with --input-format <name>. Details: docs/adapters.md")
+
+
+@app.command()
+def convert(
+    trace: TraceArg,
+    output: Annotated[
+        Path, typer.Option("--output", "-o", help="Where to write the AgentLens generic JSON.")
+    ],
+    input_format: InputFormatOpt = None,
+    force: ForceOpt = False,
+    config_path: ConfigOpt = None,
+) -> None:
+    """Convert any supported trace format to the AgentLens generic JSON format (not redacted)."""
+    from agentlens import service
+
+    config, _, _ = load_config(config_path)
+    if not trace.is_file():
+        raise AgentLensError("AL-E002", f"{trace.name} does not exist or is not a file", str(trace))
+    data = service.convert(trace.read_bytes(), trace.name, input_format, config)
+    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    write_text_safely(output, text, force=force, protected=(trace,))
+    _say(
+        f"Converted {len(data['events'])} events from {data['metadata']['converted_from']} -> {escape(str(output))}"
+    )
+    _say("Values are not redacted. Use `agentlens sanitize` before sharing.")
+
+
+@app.command()
+def serve(
+    host: Annotated[
+        str,
+        typer.Option(
+            "--host", help="Interface to bind. Keep 127.0.0.1 unless you know you need more."
+        ),
+    ] = "127.0.0.1",
+    port: Annotated[int, typer.Option("--port", help="Port to listen on.")] = 8000,
+    no_ui: Annotated[
+        bool, typer.Option("--no-ui", help="Serve only the HTTP API, without the web UI.")
+    ] = False,
+    open_browser: Annotated[
+        bool, typer.Option("--open", help="Open the web UI in your browser.")
+    ] = False,
+    cors_origin: Annotated[
+        list[str] | None, typer.Option("--cors-origin", help="Allow a separately hosted UI origin.")
+    ] = None,
+    config_path: ConfigOpt = None,
+) -> None:
+    """Start the local web UI and HTTP API (needs: pip install "agentlens[server]").
+
+    Uploads are analyzed in memory and never stored. API docs: http://HOST:PORT/api/docs
+    """
+    try:
+        import uvicorn
+
+        from agentlens.api import create_app
+    except ImportError as exc:
+        raise AgentLensError(
+            "AL-E031",
+            f"The web server needs extra packages ({exc.name} is missing)",
+            "agentlens serve",
+            'Install them with: pip install "agentlens[server]"',
+        ) from exc
+    config, _, _ = load_config(config_path)
+    if host not in ("127.0.0.1", "localhost", "::1"):
+        console(stderr=True).print(
+            f"Warning: binding to {escape(host)} makes AgentLens reachable from other machines."
+        )
+    url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}/"  # noqa: S104 - display only
+    _say(
+        f"AgentLens {'API' if no_ui else 'web UI'}: {url}{'api/docs' if no_ui else ''}   (Ctrl+C to stop)"
+    )
+    if open_browser and not no_ui:
+        webbrowser.open(url)
+    uvicorn.run(
+        create_app(config, serve_ui=not no_ui, cors_origins=cors_origin or ()),
+        host=host,
+        port=port,
+        log_level="warning",
+    )
 
 
 # ----------------------------------------------------------------- policy

@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Local-first, evidence-driven diagnostics for saved AI-agent traces."
 readme = "README.md"
 license = "Apache-2.0"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.11"
 authors = [{ name = "AgentLens contributors" }]
 classifiers = [
@@ -26,7 +26,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Web UI + HTTP API (`agentlens serve`). The core CLI and library do not need these.
+server = [
+    "fastapi>=0.110,<1",
+    "uvicorn>=0.29,<1",
+    "python-multipart>=0.0.9,<1",
+]
 dev = [
+    "agentlens[server]",
+    "httpx>=0.27,<1",
     "pytest>=8,<10",
     "jsonschema>=4.21,<5",
     "hypothesis>=6.100,<7",
@@ -47,6 +55,10 @@ packages = ["src/agentlens"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+filterwarnings = [
+    # Third-party: Starlette's TestClient warns about its own httpx dependency.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
 
 [tool.ruff]
 line-length = 100

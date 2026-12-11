@@ -19,7 +19,7 @@ MAX_YAML_BYTES = 1_000_000
 
 
 def load_yaml(path: Path, parse_code: str) -> tuple[Any, yaml.Node | None]:
-    """Return (data, node_tree). Raises AL-E002 or `parse_code` on failure."""
+    """Return (data, node_tree) for a YAML file. Raises AL-E002 or `parse_code` on failure."""
     try:
         size = path.stat().st_size
         if size > MAX_YAML_BYTES:
@@ -35,15 +35,22 @@ def load_yaml(path: Path, parse_code: str) -> tuple[Any, yaml.Node | None]:
         ) from exc
     except UnicodeDecodeError as exc:
         raise AgentLensError("AL-E009", "File is not valid UTF-8", str(path)) from exc
+    return parse_yaml_text(text, str(path), parse_code)
+
+
+def parse_yaml_text(text: str, where: str, parse_code: str) -> tuple[Any, yaml.Node | None]:
+    """Safely parse YAML text already in memory (for example an uploaded policy)."""
+    if len(text.encode("utf-8")) > MAX_YAML_BYTES:
+        raise AgentLensError(parse_code, f"YAML is larger than {MAX_YAML_BYTES:,} bytes", where)
     try:
         data = yaml.safe_load(text)
         node = yaml.compose(text, Loader=yaml.SafeLoader)
     except yaml.MarkedYAMLError as exc:
         mark = exc.problem_mark
-        where = f"{path} line {mark.line + 1}, column {mark.column + 1}" if mark else str(path)
-        raise AgentLensError(parse_code, str(exc.problem or exc), where) from exc
+        located = f"{where} line {mark.line + 1}, column {mark.column + 1}" if mark else where
+        raise AgentLensError(parse_code, str(exc.problem or exc), located) from exc
     except yaml.YAMLError as exc:
-        raise AgentLensError(parse_code, str(exc), str(path)) from exc
+        raise AgentLensError(parse_code, str(exc), where) from exc
     return data, node
 
 
