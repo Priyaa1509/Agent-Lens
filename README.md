@@ -60,9 +60,31 @@ agentlens init --template minimal
 ```
 <!-- docs-test:end -->
 
-Your own trace needs to follow the [generic trace schema](docs/trace-schema.md): a list
-of events, each with an `event_type`. AgentLens detects the format automatically and tells
-you exactly what it did not understand.
+## Any trace format, detected automatically
+
+AgentLens reads **17 formats**: its own generic JSON/JSONL, OpenTelemetry OTLP/JSON
+(GenAI and OpenInference attributes), OpenAI-style chat messages (with `tool_calls`),
+OpenAI Agents SDK spans, LangChain/LangGraph callbacks, CrewAI events, Claude Code sessions,
+Codex rollouts, OpenClaw, Hermes, TrajDebug, ShareGPT rollouts, GAIA Open Deep Research,
+WebShop, AgentDebugX trajectories, and loose event lists. Most of these adapters are ported
+from [AgentDebugX](https://github.com/AgentDebugX/AgentDebugX) (MIT).
+
+You don't choose a format. Every adapter scores the file, the best unique match wins, and the
+report (and the web UI) shows *why*: every candidate's score and reason. Anything an adapter
+skipped is reported as an AL-W021 note. See [docs/adapters.md](docs/adapters.md).
+
+## Web UI and HTTP API
+
+```bash
+python -m pip install -e ".[server]"
+agentlens serve --open          # http://127.0.0.1:8000/   (API docs: /api/docs)
+```
+
+Drop in a trace (or pick a bundled sample for any format) and see the format detection, the
+findings, the timeline, and download reports, a converted trace, or a sanitized copy. The UI
+is a static client of a FastAPI backend (`/api/v1/...`), which wraps a UI-independent
+service layer, so every feature can be tested over HTTP or called directly in Python.
+Nothing is stored, and the server binds to localhost. See [docs/api.md](docs/api.md).
 
 ## Commands
 
@@ -71,6 +93,9 @@ you exactly what it did not understand.
 | `agentlens demo` | Full report on a bundled example. Offline, zero config. |
 | `agentlens analyze TRACE [--policy P] [--fail-on high]` | Analyze a trace and write md/json/html reports |
 | `agentlens ui TRACE` | Open the interactive HTML report in your browser |
+| `agentlens serve [--open] [--no-ui]` | Start the local web UI and HTTP API (needs `[server]`) |
+| `agentlens adapters` | List the supported trace formats |
+| `agentlens convert TRACE -o OUT` | Convert any supported format to AgentLens generic JSON |
 | `agentlens inspect TRACE` | Compact timeline in the terminal |
 | `agentlens validate-trace TRACE` | Check a trace loads, and list quality warnings |
 | `agentlens explain CODE` | Plain-language explanation of a rule, finding, warning, or error |
@@ -134,9 +159,10 @@ def test_agent_run_has_no_high_security_findings(agentlens):
 - Task correctness is not judged without an expected outcome.
 - Redaction is best-effort. Review reports and sanitized traces before sharing them.
 - Model-assisted analysis is not included in this version. All findings are deterministic.
-- Framework adapters (OpenTelemetry, LangSmith, ...) are not included yet. They will be
-  added only once real sample exports are available. Meanwhile, see
-  [docs/convert-your-own-format.md](docs/convert-your-own-format.md).
+- Format adapters were built from AgentDebugX's documented shapes and public specs, and are
+  tested on synthetic samples. None has yet been verified against a real export from the
+  framework itself. Check the AL-W021 notes on your first real file, and see
+  [docs/convert-your-own-format.md](docs/convert-your-own-format.md) for anything unsupported.
 - The starter benchmark is small and synthetic, and its labels were written alongside the
   rules. Its scores show consistency, not real-world accuracy. See
   [docs/evaluation-methodology.md](docs/evaluation-methodology.md).
@@ -158,7 +184,7 @@ privileged tool call" pattern. A dated prior-art comparison is still to be done
 [CI integration](docs/ci-integration.md) | [Sharing traces safely](docs/sharing-traces-safely.md) |
 [Convert your own format](docs/convert-your-own-format.md) | [Errors](docs/errors.md) |
 [Security model](docs/security-model.md) | [Evaluation methodology](docs/evaluation-methodology.md) |
-[Architecture](docs/architecture.md)
+[Architecture](docs/architecture.md) | [Trace formats](docs/adapters.md) | [Web UI and API](docs/api.md)
 
 Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SECURITY.md](SECURITY.md).
-License: Apache-2.0.
+License: Apache-2.0. Third-party code and samples: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -186,3 +186,86 @@ Each one is easy to change. Tell me if you disagree.
   (succeeded), or `unknown` according to the trace.
 - **Trace-quality warning (AL-W...)**: something odd about the *file*, not the agent.
 - **Check**: the pass/fail/warning/not_evaluated outcome of one rule.
+
+---
+
+## Milestone 16: format adapters, HTTP API, and web UI (branch `milestone-16-adapters-api-ui`)
+
+**What we built:** 15 new trace-format adapters (17 in total) with automatic detection, a
+UI-independent service layer, a FastAPI backend, and a static web UI. Most adapters port
+AgentDebugX's offline importers (MIT); the OTLP adapter is written from public specs.
+
+### Data flow (the new parts)
+
+```text
+ browser (webui/app.js) --fetch--> api/__init__.py (FastAPI routes)
+                                         |
+ CLI (cli.py) ---------------------------+--> service.py (plain functions)
+                                                  |
+                    adapters/__init__.py: every adapter sniffs -> highest unique score wins
+                                                  |
+                    adapters/<format>.py convert() -> generic events + notes (AL-W021)
+                                                  |
+                    normalize_generic -> analysis.build_report (unchanged checks)
+```
+
+### Code tour
+1. **`adapters/__init__.py`**: the registry and `detect_format`. Read `detect_format` first.
+2. **`adapters/base.py`**: what an adapter is (`sniff`, `convert`, `normalize`).
+3. **`adapters/hosts.py`**: the most complex conversions (Claude Code, Codex, OpenClaw).
+4. **`service.py`**: one function per feature. This is the code you'd call from a notebook.
+5. **`api/__init__.py`**: HTTP wrapper, error mapping, and security headers.
+6. **`webui/report-view.js`**: one renderer shared by the HTML report and the web app.
+
+### New concepts
+- **Adapter pattern.** Each format has a small translator into one common shape, so all the
+  checks only ever see one format. Adding a format never touches the rules.
+- **Score-based detection.** Instead of "first match wins" (order-dependent and fragile), every
+  adapter scores the file and ties are refused. The scores are shown, so it's explainable.
+- **Service layer.** Business logic lives in plain functions with no HTTP or UI imports. The
+  API and CLI are thin "adapters" on the outside. That is why `test_service_layer_is_usable_without_http` exists.
+- **FastAPI + TestClient.** FastAPI turns typed Python functions into HTTP endpoints, with
+  automatic docs at `/api/docs`. `TestClient` calls them in-process without a real server.
+- **Content-Security-Policy (CSP).** A response header that tells the browser which scripts and
+  styles may run. Ours allows only files from the same server, so injected script can't run.
+
+### Decisions made, and why
+| Decision | Why |
+|---|---|
+| Port the logic instead of vendoring AgentDebugX | Their importers output their own schema and depend on their packages. A port keeps AgentLens small and keeps our "never invent data" rule. |
+| Error *heuristics* (Hermes, GAIA) don't set `status=failure` | A text prefix like "Error:" is a guess. It's kept as `attributes.error_heuristic` with a note. |
+| Tool output recorded on a call counts as untrusted | OTel/OpenAI spans put the result on the call. Without this, the OTel sample's injection went unflagged (found while testing). |
+| Server extras are optional (`[server]`) | The CLI and library stay small (PRD principle 7). |
+| Web UI is vanilla JS, no build step | Nothing to install or compile, easy to read, works under a strict CSP. |
+
+### Riskiest parts (review by hand)
+1. **Adapter mappings** (`adapters/hosts.py`, `chat.py`, `frameworks.py`) were built from
+   AgentDebugX's code and synthetic samples. A real export may use fields we don't map, which
+   would leave events typed `unknown` or unpaired. The AL-W021 notes are your early warning.
+2. **Detection scores.** If two future adapters get the same score for the same file, detection
+   refuses (good), but a too-high score on a loose adapter could "steal" files from a specific
+   one. `test_sample_is_detected_as_its_own_format` guards the current set.
+
+### Check your understanding
+1. Why does `{"events": [{"event_type": "plan"}]}` go to `event-list`, not `generic-json`?
+2. A Hermes tool message says "Error: timeout". Is the tool call marked as failed? Why?
+3. Name two ways the web UI is decoupled from the backend.
+
+<details><summary>Answers</summary>
+
+1. `plan` is AgentDebugX vocabulary, not an AgentLens event type. `generic-json` scores 40
+   ("unknown values") while `event-list` scores 45 for exact AgentDebugX names, and maps `plan` to `model_call`.
+2. No. Hermes has no error flag, so the text is only a heuristic. It's recorded in
+   `attributes.error_heuristic` and as an AL-W021 note, never as `status`.
+3. Any two of: the UI calls only public `/api/v1` routes (tested); the API base is set in a
+   `<meta>` tag so the UI can be hosted elsewhere; `create_app(serve_ui=False)` runs the API
+   alone; all logic lives in `service.py`, which has no HTTP or UI code.
+</details>
+
+### Try it yourself
+- Run `agentlens serve --open`, pick the "Claude Code session JSONL" sample, and open
+  **Format detection** and then the hidden list of non-matching formats. Read why each was rejected.
+- `curl -F file=@src/agentlens/samples/hermes-session.json http://127.0.0.1:8000/api/v1/detect`
+  and compare the JSON with what the UI shows.
+- Edit a copy of `openai-chat-tools.json`: remove the `tool` messages and re-analyze. Which
+  rule fires now, and why?

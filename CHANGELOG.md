@@ -4,7 +4,26 @@ All notable changes are recorded here. The project follows semantic versioning; 
 1.0, minor versions may break APIs, and every breaking change is listed.
 
 Independent format versions (reported in every JSON report):
-trace schema 1.0, report schema 1.0, rule-pack format 1.0, policy format 1.0.
+trace schema 1.0, report schema 1.1, rule-pack format 1.0, policy format 1.0.
+
+## [Unreleased] - adapters, API, and web UI
+
+### Added
+- 15 new trace-format adapters with automatic, score-based detection (17 in total). Most are
+  ported from AgentDebugX (MIT; see THIRD_PARTY_NOTICES.md), and OTLP/JSON is native.
+  The chosen adapter and every candidate's score and reason appear in reports and the UI.
+- `agentlens.service`: UI-independent service layer (detect, analyze, convert, sanitize, ...).
+- FastAPI backend under `/api/v1` (`agentlens serve`, optional `[server]` extra) with
+  `create_app()` for testing.
+- Web UI: a static client with upload/samples, format detection, report view, and downloads.
+- `agentlens adapters`, `agentlens convert`; bundled samples for every format.
+- Warning code AL-W021 (adapter note).
+
+### Changed
+- Report schema 1.0 -> **1.1**: added `analysis.detection` (additive; no fields removed).
+- The prompt-injection indicator (SEC-001) also scans the output recorded on a self-contained
+  tool call, since that output is external content.
+- HTML report and web UI share one renderer (`webui/report-view.js`), which gains a Format detection tab.
 
 ## [0.1.0] - 2026-12-11 (unreleased)
 

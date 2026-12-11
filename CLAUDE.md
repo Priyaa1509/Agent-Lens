@@ -23,11 +23,19 @@ Also follow `.claude/skills/engineering-practices/SKILL.md` and read `LEARNING.m
 - Lint / format check: `ruff check .` and `ruff format --check .`
 - Types: `mypy src`
 - Demo: `agentlens demo`
+- Web UI + API: `agentlens serve --open` (install with `uv pip install --link-mode=copy -e ".[dev]"`;
+  copy mode avoids OneDrive hardlink errors)
 
 ## Out of scope for MVP
-Database, web UI server, live monitoring, runtime blocking, cloud services, auto-remediation.
-The "interactive UI" is a single self-contained static HTML report (PRD REP-010): no server,
-no external assets, no network.
+Database, live monitoring, runtime blocking, cloud services, auto-remediation.
+
+## Scope decision (2026-12-11, requested by the user)
+The user asked for a web UI and FastAPI backend, which overrides the PRD's "no web UI" non-goal.
+Rules for it: the UI (src/agentlens/webui) is a static client that calls only /api/v1 routes;
+the API (src/agentlens/api) is a thin wrapper over src/agentlens/service.py; service functions
+know nothing about HTTP; nothing is stored; the server binds to 127.0.0.1 by default.
+Format adapters (src/agentlens/adapters) are ported from AgentDebugX (MIT, see
+THIRD_PARTY_NOTICES.md) and must keep the "never invent data" rule.
 
 ## Teaching mode (always on)
 - The user wants to understand the code. Prefer clear, boring code over clever code.

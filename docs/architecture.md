@@ -6,7 +6,7 @@ trace file (.json / .jsonl)
       v
 ingestion/loader.py      size, encoding, JSON and nesting checks       -> RawTrace
       |
-ingestion/sniff.py       pick a format, or explain why none matched      -> TraceFormat
+adapters/              score 17 format adapters; convert the winner      -> generic events + Detection
       |
 ingestion/normalize.py   map to the schema; keep unknowns; warn (AL-W)   -> Trace + QualityIssues
       |

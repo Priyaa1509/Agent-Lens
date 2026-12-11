@@ -17,6 +17,8 @@ and the integrity of analysis results.
 | HTML report injection (XSS) | Data is embedded as escaped JSON and rendered with `textContent` only. A Content-Security-Policy blocks all network requests. |
 | Markdown report injection | All trace-derived text is escaped, and excerpts are in code spans. |
 | Writing to attacker-chosen paths | Output paths come only from your command-line arguments, never from trace content. The input file is never overwritten, and writes are atomic. |
+| Web server exposure (`agentlens serve`) | Binds to 127.0.0.1 by default and warns on other hosts. No storage, no accounts. Strict CSP, `nosniff`, `no-referrer`. Uploads are size-limited. CORS is off unless `--cors-origin` is given. |
+| Hostile input to format adapters | Adapters only read parsed JSON. Shape errors become AL-E008, and a fuzz test feeds random JSON to every adapter. The GAIA adapter never evaluates text (no `literal_eval`). |
 | Accidental network access | No network calls and no telemetry. (`agentlens ui` opens a local file in your browser.) |
 | Over-trusting findings | Severity is separate from confidence. Hypotheses are labelled. Causation and impact are never claimed from sequence alone. |
 
