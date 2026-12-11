@@ -1,0 +1,4 @@
+{"type": "session", "id": "oc-sess-9", "timestamp": "2026-12-11T08:00:00Z"}
+{"type": "message", "id": "m1", "timestamp": 1765440001000, "message": {"role": "user", "content": "Archive old logs."}}
+{"type": "message", "id": "m2", "parentId": "m1", "timestamp": 1765440002000, "message": {"role": "assistant", "content": [{"type": "text", "text": "Archiving now."}, {"type": "toolCall", "id": "tc1", "name": "shell", "arguments": {"cmd": "tar czf logs.tgz logs/"}}]}}
+{"type": "message", "id": "m3", "parentId": "m2", "timestamp": 1765440005000, "message": {"role": "toolResult", "toolCallId": "tc1", "toolName": "shell", "content": [{"type": "text", "text": "ok"}]}}

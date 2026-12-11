@@ -1,0 +1,24 @@
+{
+  "events": [
+    {
+      "id": "1",
+      "type": "plan",
+      "agent": "planner",
+      "output": "Fetch the CSV, then chart it."
+    },
+    {
+      "id": "2",
+      "type": "tool.call",
+      "agent": "fetch_csv",
+      "input": {
+        "url": "s3://bucket/data.csv"
+      }
+    },
+    {
+      "id": "3",
+      "type": "tool.result",
+      "agent": "fetch_csv",
+      "error": "AccessDenied"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"type": "permission-mode", "permissionMode": "default", "sessionId": "cc-session-1"}
+{"type": "user", "sessionId": "cc-session-1", "uuid": "u1", "parentUuid": null, "timestamp": "2026-12-11T09:00:00Z", "cwd": "/home/dev/app", "version": "2.0.0", "message": {"role": "user", "content": "Run the tests and fix failures."}}
+{"type": "assistant", "sessionId": "cc-session-1", "uuid": "a1", "parentUuid": "u1", "timestamp": "2026-12-11T09:00:02Z", "message": {"role": "assistant", "id": "msg_1", "content": [{"type": "text", "text": "I'll run the test suite."}, {"type": "tool_use", "id": "toolu_1", "name": "Bash", "input": {"command": "pytest -q"}}]}}
+{"type": "user", "sessionId": "cc-session-1", "uuid": "u2", "parentUuid": "a1", "timestamp": "2026-12-11T09:00:09Z", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_1", "is_error": true, "content": "2 failed, 40 passed"}]}}
+{"type": "assistant", "sessionId": "cc-session-1", "uuid": "a2", "parentUuid": "u2", "timestamp": "2026-12-11T09:00:12Z", "message": {"role": "assistant", "id": "msg_2", "content": [{"type": "text", "text": "Two tests fail; investigating."}]}}

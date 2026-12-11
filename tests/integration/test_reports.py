@@ -78,7 +78,7 @@ def test_html_report_cannot_be_broken_out_of(write_trace):
     path = write_trace([event("r1", "retrieval", name=HOSTILE, output=HOSTILE)], trace_id=HOSTILE)
     html = render_report(analyze_trace(path).report, "html")
     assert "<script>alert" not in html and "<img src=x" not in html
-    assert html.count("</script>") == 2  # only the page's own two script tags
+    assert html.count("</script>") == 3  # only the page's own three script tags (view, data, boot)
     assert "default-src 'none'" in html
     data = re.search(r'id="agentlens-data">(.*?)</script>', html, re.S).group(1)
     assert json.loads(data)["report"]["trace"]["trace_id"] == HOSTILE  # round-trips intact

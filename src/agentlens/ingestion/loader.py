@@ -43,7 +43,7 @@ def _reject_constant(name: str) -> Any:
     raise ValueError(f"non-standard JSON constant {name}")
 
 
-def _read_text(path: Path, limits: Limits) -> str:
+def _read_bytes(path: Path, limits: Limits) -> bytes:
     try:
         size = path.stat().st_size
     except OSError as exc:
@@ -59,16 +59,19 @@ def _read_text(path: Path, limits: Limits) -> str:
             str(path),
         )
     try:
-        raw = path.read_bytes()
+        return path.read_bytes()
     except OSError as exc:
         raise AgentLensError(
             "AL-E002", f"Cannot read {path.name}: {exc.strerror}", str(path)
         ) from exc
+
+
+def _decode(raw: bytes, where: str) -> str:
     try:
         return raw.decode("utf-8-sig")  # tolerate a UTF-8 byte-order mark
     except UnicodeDecodeError as exc:
         raise AgentLensError(
-            "AL-E009", f"Byte {exc.start} is not valid UTF-8", f"{path} (byte offset {exc.start})"
+            "AL-E009", f"Byte {exc.start} is not valid UTF-8", f"{where} (byte offset {exc.start})"
         ) from exc
 
 
@@ -141,9 +144,26 @@ def _load_jsonl(path: Path, text: str, limits: Limits) -> RawTrace:
 
 
 def load_raw(path: Path, limits: Limits | None = None) -> RawTrace:
-    """Load JSON or JSONL. `.jsonl`/`.ndjson` force JSONL; otherwise JSON is tried first."""
+    """Load a JSON or JSONL file from disk (size is checked before reading)."""
     limits = limits or Limits()
-    text = _read_text(path, limits)
+    return load_raw_bytes(_read_bytes(path, limits), path, limits)
+
+
+def load_raw_bytes(raw: bytes, name: str | Path, limits: Limits | None = None) -> RawTrace:
+    """Load JSON or JSONL from bytes already in memory (for example an uploaded file).
+
+    `name` is only used for messages, the default trace ID, and the JSONL hint:
+    `.jsonl`/`.ndjson` force JSONL; otherwise JSON is tried first.
+    """
+    limits = limits or Limits()
+    path = Path(name)
+    if len(raw) > limits.max_file_bytes:
+        raise AgentLensError(
+            "AL-E003",
+            f"File is {len(raw):,} bytes; the limit is {limits.max_file_bytes:,} bytes",
+            str(path),
+        )
+    text = _decode(raw, str(path))
     if not text.strip():
         raise AgentLensError("AL-E001", "The file is empty", str(path))
     if path.suffix.lower() in JSONL_SUFFIXES:

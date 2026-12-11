@@ -1,0 +1,15 @@
+{
+  "task_id": "gaia-val-17",
+  "level": 1,
+  "status": "ok",
+  "prediction": "Burj Khalifa",
+  "gold": "Burj Khalifa",
+  "task": {
+    "Question": "What was the tallest building in 2020?"
+  },
+  "intermediate_steps": [
+    "ChatMessage(role=<MessageRole.USER: 'user'>, content=[{'type': 'text', 'text': 'What was the tallest building in 2020?'}], tool_calls=None)",
+    "ChatMessage(role=<MessageRole.TOOL_CALL: 'tool-call'>, content=[{'type': 'text', 'text': \"Calling tools:\\n[{'id': 'call_1', 'type': 'function', 'function': {'name': 'web_search', 'arguments': {'query': 'tallest building 2020'}}}]\"}], tool_calls=None)",
+    "ChatMessage(role=<MessageRole.TOOL_RESPONSE: 'tool-response'>, content=[{'type': 'text', 'text': 'Burj Khalifa, 828 m'}], tool_calls=None)"
+  ]
+}

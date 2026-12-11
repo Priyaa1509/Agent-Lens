@@ -156,7 +156,7 @@ def test_arbitrary_bytes_never_crash(tmp_path_factory, data):
 # ---------------------------------------------------------------- detection
 def test_unrecognized_format_lists_every_format_tried(tmp_path):
     path = tmp_path / "other.json"
-    path.write_text(json.dumps({"spans": []}), encoding="utf-8")
+    path.write_text(json.dumps({"something": "else"}), encoding="utf-8")
     with pytest.raises(AgentLensError) as excinfo:
         load(path)
     assert excinfo.value.code == "AL-E007"

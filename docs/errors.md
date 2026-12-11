@@ -47,6 +47,7 @@ These describe the input file, not the agent. They appear in the report's Trace 
 | AL-W017 | Unrecognized value | A field such as event_type, actor, or status has a value AgentLens does not know. It was treated as 'unknown' and the original value kept in attributes. |
 | AL-W019 | Invalid field value | A field has the wrong type (for example text where a number is expected). The value was moved to attributes and the field treated as missing. |
 | AL-W020 | Tool call without tool name | A tool_call event has no tool_name, so policy and pairing checks cannot use it. |
+| AL-W021 | Adapter note | The format adapter skipped records that are not agent actions, generated IDs, or applied a documented mapping rule. The note says exactly what, so nothing changes silently. |
 
 ## Exit codes
 

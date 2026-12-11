@@ -1,0 +1,32 @@
+{
+  "events": [
+    {
+      "event": "task_started",
+      "crew": "research",
+      "agent": "researcher",
+      "task": "Summarize Q3 news"
+    },
+    {
+      "event": "tool_usage_started",
+      "crew": "research",
+      "agent": "researcher",
+      "tool_name": "web_search",
+      "tool_args": {
+        "q": "Q3 news"
+      }
+    },
+    {
+      "event": "tool_usage_error",
+      "crew": "research",
+      "agent": "researcher",
+      "tool_name": "web_search",
+      "error": "rate limited"
+    },
+    {
+      "event": "task_completed",
+      "crew": "research",
+      "agent": "researcher",
+      "output": "Partial summary."
+    }
+  ]
+}

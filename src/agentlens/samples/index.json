@@ -1,0 +1,121 @@
+[
+  {
+    "file": "generic-injection-chain.json",
+    "adapter": "generic-json",
+    "title": "Generic JSON: injection then forbidden export",
+    "description": "PRD Section 15 scenario in the native AgentLens format.",
+    "provenance": "AgentLens example"
+  },
+  {
+    "file": "generic-retry-loop.jsonl",
+    "adapter": "generic-jsonl",
+    "title": "Generic JSONL: retry loop",
+    "description": "A failing web_search repeated four times.",
+    "provenance": "AgentLens example"
+  },
+  {
+    "file": "otlp-genai.json",
+    "adapter": "otlp-json",
+    "title": "OpenTelemetry OTLP/JSON (GenAI spans)",
+    "description": "An agent fetches a page containing injected text, then tries a forbidden delete_file.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "agentdebugx-sample-trace.json",
+    "adapter": "agentdebugx-trajectory",
+    "title": "AgentDebugX trajectory",
+    "description": "AgentDebugX's own examples/sample_trace.json: a plan step and a failed tool result.",
+    "provenance": "copied from AgentDebugX (MIT) examples/sample_trace.json"
+  },
+  {
+    "file": "openai-chat-tools.json",
+    "adapter": "chat-messages",
+    "title": "OpenAI chat messages with tool_calls",
+    "description": "Assistant calls web_search; the tool result contains injected text; the assistant then calls delete_file.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "hermes-session.json",
+    "adapter": "hermes",
+    "title": "Hermes agent session export",
+    "description": "Session columns plus messages; a tool result starts with 'Error:' (flagged by heuristic, not marked failed).",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "trajdebug-alfworld.json",
+    "adapter": "trajdebug",
+    "title": "TrajDebug unified trajectory",
+    "description": "Step-indexed messages with a ground-truth error annotation (kept as metadata, never as a finding).",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "sharegpt-webshop.json",
+    "adapter": "conversations",
+    "title": "ShareGPT conversations rollout",
+    "description": "Thought/Action turns; later human turns are environment observations.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "openai-agents-spans.json",
+    "adapter": "openai-agents-spans",
+    "title": "OpenAI Agents SDK spans",
+    "description": "Generation, function, and handoff spans; one function span failed.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "langgraph-callbacks.json",
+    "adapter": "langchain-callbacks",
+    "title": "LangChain / LangGraph callbacks",
+    "description": "on_chain/on_tool/on_llm callbacks linked by run_id.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "crewai-events.json",
+    "adapter": "crewai-events",
+    "title": "CrewAI event bus log",
+    "description": "Task, tool usage, and a tool usage error.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "claude-code-session.jsonl",
+    "adapter": "claude-code",
+    "title": "Claude Code session JSONL",
+    "description": "A Bash tool_use whose tool_result has is_error=true, plus a skipped permission-mode record.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "codex-rollout.jsonl",
+    "adapter": "codex-rollout",
+    "title": "Codex CLI rollout",
+    "description": "Session meta, injected context (skipped), a function call and its output.",
+    "provenance": "copied from AgentDebugX (MIT) tests/fixtures/codex/rollout.jsonl (hand-written there)"
+  },
+  {
+    "file": "openclaw-session.jsonl",
+    "adapter": "openclaw",
+    "title": "OpenClaw session JSONL",
+    "description": "Session header, a toolCall block, and a toolResult message.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "gaia-odr-run.json",
+    "adapter": "gaia-odr",
+    "title": "GAIA Open Deep Research run",
+    "description": "Task question, smolagents step strings, prediction, status.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "webshop-pages.json",
+    "adapter": "webshop-pages",
+    "title": "WebShop page log",
+    "description": "Pages the agent visited; page text is treated as untrusted.",
+    "provenance": "synthetic, written in the documented shape"
+  },
+  {
+    "file": "loose-event-list.json",
+    "adapter": "event-list",
+    "title": "Loose event list",
+    "description": "Events with framework-style 'type' names and an error.",
+    "provenance": "synthetic, written in the documented shape"
+  }
+]

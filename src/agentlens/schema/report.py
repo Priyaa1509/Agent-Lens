@@ -37,8 +37,34 @@ class PolicyInfo(_Strict):
     file_name: str
 
 
+class AdapterInfo(_Strict):
+    name: str
+    title: str
+    framework: str
+    description: str
+    origin: Literal["agentlens", "agentdebugx"]
+    provenance: str
+
+
+class DetectionCandidate(_Strict):
+    adapter: str
+    title: str
+    score: int
+    matched: bool
+    reason: str
+
+
+class DetectionInfo(_Strict):
+    """Which adapter read the file and why: every format's score and reason."""
+
+    adapter: AdapterInfo
+    forced: bool
+    candidates: list[DetectionCandidate]
+
+
 class AnalysisInfo(_Strict):
     detected_format: str
+    detection: DetectionInfo | None = None
     model_assisted: Literal["disabled", "not_run", "enabled"] = "disabled"
     model_id: str | None = None
     policy: PolicyInfo | None = None

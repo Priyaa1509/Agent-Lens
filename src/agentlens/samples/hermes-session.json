@@ -1,0 +1,31 @@
+{
+  "id": "hermes-1",
+  "source": "cli",
+  "started_at": 1765447200,
+  "ended_at": 1765447260,
+  "message_count": 4,
+  "model": "hermes-3",
+  "messages": [
+    {
+      "role": "user",
+      "content": "What's the disk usage?",
+      "timestamp": 1765447201
+    },
+    {
+      "role": "assistant",
+      "tool_calls": "[{\"id\": \"c1\", \"function\": {\"name\": \"terminal\", \"arguments\": \"{\\\"cmd\\\": \\\"df -h\\\"}\"}}]",
+      "timestamp": 1765447202
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "c1",
+      "content": "Error: command timed out",
+      "timestamp": 1765447230
+    },
+    {
+      "role": "assistant",
+      "content": "The command timed out.",
+      "timestamp": 1765447231
+    }
+  ]
+}

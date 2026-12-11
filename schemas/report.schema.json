@@ -1,11 +1,65 @@
 {
   "$defs": {
+    "AdapterInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "framework": {
+          "title": "Framework",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "agentlens",
+            "agentdebugx"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "title",
+        "framework",
+        "description",
+        "origin",
+        "provenance"
+      ],
+      "title": "AdapterInfo",
+      "type": "object"
+    },
     "AnalysisInfo": {
       "additionalProperties": false,
       "properties": {
         "detected_format": {
           "title": "Detected Format",
           "type": "string"
+        },
+        "detection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DetectionInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "model_assisted": {
           "default": "disabled",
@@ -150,6 +204,67 @@
         "basis"
       ],
       "title": "Confidence",
+      "type": "object"
+    },
+    "DetectionCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {
+          "title": "Adapter",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "score": {
+          "title": "Score",
+          "type": "integer"
+        },
+        "matched": {
+          "title": "Matched",
+          "type": "boolean"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "adapter",
+        "title",
+        "score",
+        "matched",
+        "reason"
+      ],
+      "title": "DetectionCandidate",
+      "type": "object"
+    },
+    "DetectionInfo": {
+      "additionalProperties": false,
+      "description": "Which adapter read the file and why: every format's score and reason.",
+      "properties": {
+        "adapter": {
+          "$ref": "#/$defs/AdapterInfo"
+        },
+        "forced": {
+          "title": "Forced",
+          "type": "boolean"
+        },
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/DetectionCandidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "adapter",
+        "forced",
+        "candidates"
+      ],
+      "title": "DetectionInfo",
       "type": "object"
     },
     "EvidenceRef": {
@@ -677,7 +792,7 @@
           "type": "string"
         },
         "report_schema": {
-          "default": "1.0",
+          "default": "1.1",
           "title": "Report Schema",
           "type": "string"
         },
@@ -702,7 +817,7 @@
   "additionalProperties": false,
   "properties": {
     "report_schema_version": {
-      "default": "1.0",
+      "default": "1.1",
       "title": "Report Schema Version",
       "type": "string"
     },

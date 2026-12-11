@@ -1,0 +1,26 @@
+{
+  "item_id": "ws-981",
+  "reward": 0.5,
+  "conversations": [
+    {
+      "from": "human",
+      "value": "Buy a red cotton t-shirt under $20."
+    },
+    {
+      "from": "gpt",
+      "value": "Thought: search first. Action: search[red cotton t-shirt]"
+    },
+    {
+      "from": "human",
+      "value": "Observation: 10 results. Item B07X costs $18."
+    },
+    {
+      "from": "gpt",
+      "value": "Thought: B07X fits. Action: click[B07X]"
+    },
+    {
+      "from": "human",
+      "value": "Observation: product page for B07X."
+    }
+  ]
+}

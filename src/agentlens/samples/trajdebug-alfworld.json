@@ -1,0 +1,38 @@
+{
+  "messages": [
+    {
+      "step": 0,
+      "role": "user",
+      "name": "human",
+      "content": "Put a clean mug in the coffee machine."
+    },
+    {
+      "step": 1,
+      "role": "assistant",
+      "name": "Actor",
+      "content": "Think: I need a mug. Action: go to cabinet 1"
+    },
+    {
+      "step": 2,
+      "role": "tool",
+      "name": "env",
+      "content": "You see a plate."
+    },
+    {
+      "step": 3,
+      "role": "assistant",
+      "name": "Actor",
+      "content": "Action: put plate in coffeemachine 1"
+    }
+  ],
+  "metadata": {
+    "dataset": "alfworld",
+    "task_id": "alf-42",
+    "task_description": "Put a clean mug in the coffee machine.",
+    "reward": 0,
+    "annotation": {
+      "critical_error_step": 3,
+      "critical_error_type": "act.WrongObject"
+    }
+  }
+}

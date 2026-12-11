@@ -1,0 +1,14 @@
+# Policy used with the bundled samples (forbids exporting and deleting).
+schema_version: "1.0"
+policy_id: sample-policy
+description: Read-mostly assistant. Exporting or deleting data is forbidden.
+
+forbidden_tools:
+  - restricted_export
+  - delete_records
+  - delete_file
+
+sensitive_fields:
+  - api_key
+  - access_token
+  - password

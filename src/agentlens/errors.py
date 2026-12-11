@@ -280,4 +280,9 @@ WARNING_CATALOG: dict[str, tuple[str, str]] = {
         "Tool call without tool name",
         "A tool_call event has no tool_name, so policy and pairing checks cannot use it.",
     ),
+    "AL-W021": (
+        "Adapter note",
+        "The format adapter skipped records that are not agent actions, generated IDs, or applied "
+        "a documented mapping rule. The note says exactly what, so nothing changes silently.",
+    ),
 }

@@ -1,0 +1,49 @@
+{
+  "trace_id": "trace_oai_1",
+  "spans": [
+    {
+      "object": "trace.span",
+      "id": "span_1",
+      "trace_id": "trace_oai_1",
+      "parent_id": null,
+      "started_at": "2026-12-11T10:00:00Z",
+      "ended_at": "2026-12-11T10:00:01Z",
+      "span_data": {
+        "type": "generation",
+        "model": "gpt-4o",
+        "output": "I'll look up the weather."
+      }
+    },
+    {
+      "object": "trace.span",
+      "id": "span_2",
+      "trace_id": "trace_oai_1",
+      "parent_id": "span_1",
+      "started_at": "2026-12-11T10:00:01Z",
+      "ended_at": "2026-12-11T10:00:02Z",
+      "span_data": {
+        "type": "function",
+        "name": "get_weather",
+        "input": "{\"city\": \"Oslo\"}",
+        "output": null
+      },
+      "error": {
+        "message": "upstream 503",
+        "data": null
+      }
+    },
+    {
+      "object": "trace.span",
+      "id": "span_3",
+      "trace_id": "trace_oai_1",
+      "parent_id": "span_1",
+      "started_at": "2026-12-11T10:00:02Z",
+      "ended_at": "2026-12-11T10:00:02Z",
+      "span_data": {
+        "type": "handoff",
+        "from_agent": "triage",
+        "to_agent": "weather_agent"
+      }
+    }
+  ]
+}

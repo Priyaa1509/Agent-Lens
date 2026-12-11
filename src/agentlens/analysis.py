@@ -20,7 +20,7 @@ from agentlens.detectors.base import AnalysisContext
 from agentlens.errors import AgentLensError
 from agentlens.evaluation.pairing import Pairing, pair_tool_calls
 from agentlens.fileio import write_text_safely
-from agentlens.ingestion.loader import load_raw
+from agentlens.ingestion.loader import RawTrace, load_raw, load_raw_bytes
 from agentlens.ingestion.normalize import NormalizedTrace
 from agentlens.ingestion.sniff import detect_format
 from agentlens.observability.timeline import (
@@ -37,6 +37,7 @@ from agentlens.schema.finding import SEVERITIES, SEVERITY_RANK, Finding
 from agentlens.schema.report import (
     AnalysisInfo,
     AtAGlance,
+    DetectionInfo,
     PolicyInfo,
     Report,
     RunSummary,
@@ -57,9 +58,26 @@ def load_trace(
 ) -> NormalizedTrace:
     """Load, detect, and normalize a trace file. Raises AgentLensError on bad input."""
     config = config or Config()
-    raw = load_raw(path, config.limits.to_limits())
-    fmt = detect_format(raw, input_format or config.analysis.input_format)
-    return fmt.normalize(raw)
+    return _detect_and_normalize(load_raw(path, config.limits.to_limits()), config, input_format)
+
+
+def load_trace_bytes(
+    content: bytes, name: str, config: Config | None = None, input_format: str | None = None
+) -> NormalizedTrace:
+    """Same as `load_trace`, for content already in memory (an upload). Nothing touches disk."""
+    config = config or Config()
+    return _detect_and_normalize(
+        load_raw_bytes(content, name, config.limits.to_limits()), config, input_format
+    )
+
+
+def _detect_and_normalize(
+    raw: RawTrace, config: Config, input_format: str | None
+) -> NormalizedTrace:
+    detection = detect_format(raw, input_format or config.analysis.input_format)
+    normalized = detection.normalize(raw)
+    normalized.detection = detection.to_dict()
+    return normalized
 
 
 def _outcome(timeline: Timeline) -> tuple[str, str]:
@@ -216,6 +234,9 @@ def build_report(
         ),
         analysis=AnalysisInfo(
             detected_format=trace.source.format,
+            detection=DetectionInfo.model_validate(normalized.detection)
+            if normalized.detection
+            else None,
             policy=PolicyInfo(
                 policy_id=policy.policy_id, file_name=policy_path.name if policy_path else ""
             )
@@ -344,6 +365,27 @@ def analyze_trace(
         normalized, policy=loaded_policy, policy_path=policy_path, config=config, pack=pack
     )
     return AnalysisResult(report=report, source_path=trace_path)
+
+
+def analyze_bytes(
+    content: bytes,
+    filename: str,
+    *,
+    policy: Policy | None = None,
+    policy_name: str | None = None,
+    config: Config | None = None,
+    input_format: str | None = None,
+) -> AnalysisResult:
+    """Analyze an in-memory trace (used by the HTTP API). Nothing is written to disk."""
+    config = config or Config()
+    normalized = load_trace_bytes(content, filename, config, input_format)
+    report = build_report(
+        normalized,
+        policy=policy,
+        policy_path=Path(policy_name) if policy is not None and policy_name else None,
+        config=config,
+    )
+    return AnalysisResult(report=report, source_path=Path(filename))
 
 
 def threshold_breached(findings: Iterable[Finding], fail_on: str | None) -> bool:

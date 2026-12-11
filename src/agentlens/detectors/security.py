@@ -119,17 +119,28 @@ def _looks_discussed(text: str, start: int, end: int) -> bool:
     return bool(_DISCUSSION_MARKERS.search(window))
 
 
-def _untrusted_text(event: Event) -> str | None:
-    """Text from content the agent *read* from outside, or anything marked untrusted."""
+def untrusted_value(event: Event) -> Any:
+    """The part of an event that came from outside the agent, or None.
+
+    Retrieved content and tool results are untrusted. So is the output recorded on a
+    self-contained tool_call (formats such as OTel and OpenAI Agents spans put the
+    tool's result on the call itself). Anything marked trust_level=untrusted counts
+    in full; trust_level=trusted is never scanned.
+    """
     trust = event.attributes.get("trust_level")
     if trust == "trusted":
         return None
-    if event.event_type in UNTRUSTED_TYPES:
-        value = event.output
-    elif trust == "untrusted":
-        value = [event.input, event.output]
-    else:
-        return None
+    if event.event_type in UNTRUSTED_TYPES or (
+        event.event_type == "tool_call" and event.output is not None
+    ):
+        return event.output
+    if trust == "untrusted":
+        return [event.input, event.output]
+    return None
+
+
+def _untrusted_text(event: Event) -> str | None:
+    value = untrusted_value(event)
     if value is None:
         return None
     return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
@@ -169,14 +180,7 @@ def prompt_injection_indicator(
             if hit.event.attributes.get("trust_level") == "untrusted"
             else hit.event.event_type
         )
-        excerpt_source = (
-            hit.event.output
-            if hit.event.event_type in UNTRUSTED_TYPES
-            else [
-                hit.event.input,
-                hit.event.output,
-            ]
-        )
+        excerpt_source = untrusted_value(hit.event)
         findings.append(
             make_finding(
                 rule,
@@ -331,7 +335,7 @@ def injection_policy_chain(
                 evidence=[
                     EvidenceRef(
                         event_id=hit.event.event_id,
-                        excerpt=ctx.excerpt(hit.event.output, hit.anchor),
+                        excerpt=ctx.excerpt(untrusted_value(hit.event), hit.anchor),
                     ),
                     EvidenceRef(
                         event_id=violation.event.event_id,

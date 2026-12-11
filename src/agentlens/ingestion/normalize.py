@@ -52,6 +52,8 @@ class NormalizedTrace:
 
     trace: Trace
     issues: list[QualityIssue] = field(default_factory=list)
+    # Filled by format detection: chosen adapter and every candidate's score/reason.
+    detection: dict[str, Any] | None = None
 
 
 def parse_timestamp(value: str) -> datetime | None:
