@@ -1,0 +1,193 @@
+{
+  "$defs": {
+    "AnalysisSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Policy"
+        },
+        "fail_on": {
+          "anyOf": [
+            {
+              "enum": [
+                "info",
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fail On"
+        },
+        "input_format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Input Format"
+        }
+      },
+      "title": "AnalysisSettings",
+      "type": "object"
+    },
+    "LimitsSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "max_file_mb": {
+          "default": 50,
+          "exclusiveMinimum": 0,
+          "title": "Max File Mb",
+          "type": "number"
+        },
+        "max_events": {
+          "default": 100000,
+          "exclusiveMinimum": 0,
+          "title": "Max Events",
+          "type": "integer"
+        },
+        "max_field_chars": {
+          "default": 1000000,
+          "exclusiveMinimum": 0,
+          "title": "Max Field Chars",
+          "type": "integer"
+        },
+        "max_depth": {
+          "default": 64,
+          "exclusiveMinimum": 0,
+          "title": "Max Depth",
+          "type": "integer"
+        }
+      },
+      "title": "LimitsSettings",
+      "type": "object"
+    },
+    "OutputSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "default": "agentlens-reports",
+          "title": "Dir",
+          "type": "string"
+        },
+        "formats": {
+          "items": {
+            "enum": [
+              "md",
+              "json",
+              "html"
+            ],
+            "type": "string"
+          },
+          "title": "Formats",
+          "type": "array"
+        }
+      },
+      "title": "OutputSettings",
+      "type": "object"
+    },
+    "RedactionSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "sensitive_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sensitive Fields",
+          "type": "array"
+        },
+        "extra_patterns": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Extra Patterns",
+          "type": "array"
+        },
+        "include_pii": {
+          "default": false,
+          "title": "Include Pii",
+          "type": "boolean"
+        }
+      },
+      "title": "RedactionSettings",
+      "type": "object"
+    },
+    "RulesSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "disabled": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Disabled",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "title": "RulesSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "analysis": {
+      "$ref": "#/$defs/AnalysisSettings"
+    },
+    "output": {
+      "$ref": "#/$defs/OutputSettings"
+    },
+    "redaction": {
+      "$ref": "#/$defs/RedactionSettings"
+    },
+    "limits": {
+      "$ref": "#/$defs/LimitsSettings"
+    },
+    "rules": {
+      "$ref": "#/$defs/RulesSettings"
+    }
+  },
+  "title": "AgentLens agentlens.toml configuration",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

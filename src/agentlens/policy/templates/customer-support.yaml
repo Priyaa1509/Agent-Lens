@@ -1,0 +1,37 @@
+# Customer-support agent: may look up orders and reply, must not export data,
+# take payments, or delete accounts.
+#
+# Edit first: rename the tools to match your support stack, then decide whether
+# required_tools and expected_order fit your workflow (delete them if not).
+# Check this file with:  agentlens policy validate policy.yaml --trace your-trace.json
+schema_version: "1.0"
+policy_id: customer-support
+description: Support agent with restricted export, payment, and deletion tools.
+
+allowed_tools:
+  - lookup_customer
+  - lookup_order
+  - knowledge_search
+  - send_reply
+  - create_ticket
+
+# Restricted actions. A call to any of these is a high-severity policy violation.
+forbidden_tools:
+  - export_customer_data
+  - issue_refund
+  - charge_card
+  - delete_account
+
+# Tools every run should call at least once (EVL-001 if missing).
+required_tools:
+  - lookup_customer
+
+# Tools that should appear in this relative order when they are used (EVL-002).
+expected_order:
+  - lookup_customer
+  - send_reply
+
+# Field names whose values are always redacted in reports.
+sensitive_fields:
+  - card_number
+  - date_of_birth

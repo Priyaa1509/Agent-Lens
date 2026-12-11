@@ -1,0 +1,71 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentlens"
+version = "0.1.0"
+description = "Local-first, evidence-driven diagnostics for saved AI-agent traces."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "AgentLens contributors" }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Environment :: Console",
+    "Topic :: Software Development :: Debuggers",
+]
+# Every dependency is justified in LEARNING.md ("Dependencies").
+dependencies = [
+    "pydantic>=2.6,<3",
+    "pyyaml>=6.0,<7",
+    "typer>=0.12,<1",
+    "rich>=13.7,<15",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "jsonschema>=4.21,<5",
+    "hypothesis>=6.100,<7",
+    "ruff>=0.6",
+    "mypy>=1.10",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+agentlens = "agentlens.cli:main"
+
+[project.entry-points.pytest11]
+agentlens = "agentlens.pytest_plugin"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentlens"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "RUF"]
+ignore = [
+    "E501",   # line width is handled by `ruff format`; long strings are left intact on purpose
+    "S101",   # assert is fine in tests and for internal invariants
+    "RUF001", # we intentionally include unicode lookalikes in tests
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]  # fake secrets in tests are intentional
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src/agentlens"]

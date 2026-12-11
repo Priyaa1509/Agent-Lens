@@ -1,0 +1,775 @@
+{
+  "$defs": {
+    "AnalysisInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "detected_format": {
+          "title": "Detected Format",
+          "type": "string"
+        },
+        "model_assisted": {
+          "default": "disabled",
+          "enum": [
+            "disabled",
+            "not_run",
+            "enabled"
+          ],
+          "title": "Model Assisted",
+          "type": "string"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PolicyInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "settings": {
+          "additionalProperties": true,
+          "title": "Settings",
+          "type": "object"
+        }
+      },
+      "required": [
+        "detected_format"
+      ],
+      "title": "AnalysisInfo",
+      "type": "object"
+    },
+    "AtAGlance": {
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "title": "Result",
+          "type": "string"
+        },
+        "severity_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Severity Counts",
+          "type": "object"
+        },
+        "completeness": {
+          "title": "Completeness",
+          "type": "string"
+        },
+        "next_step": {
+          "title": "Next Step",
+          "type": "string"
+        }
+      },
+      "required": [
+        "result",
+        "severity_counts",
+        "completeness",
+        "next_step"
+      ],
+      "title": "AtAGlance",
+      "type": "object"
+    },
+    "CheckResult": {
+      "additionalProperties": false,
+      "description": "Outcome of one rule. `not_evaluated` is a first-class result, never a hidden pass.",
+      "properties": {
+        "check_id": {
+          "title": "Check Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "warning",
+            "not_evaluated"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Finding Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "check_id",
+        "name",
+        "status",
+        "reason"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Confidence": {
+      "additionalProperties": false,
+      "description": "A label plus the reason for it. Deliberately *not* a probability (PRD REL-006).",
+      "properties": {
+        "label": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "basis"
+      ],
+      "title": "Confidence",
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "role": {
+          "default": "supporting",
+          "enum": [
+            "supporting",
+            "contradicting",
+            "context"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excerpt"
+        }
+      },
+      "required": [
+        "event_id"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "finding_id": {
+          "default": "",
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "reliability",
+            "security",
+            "evaluation"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "evidence_status": {
+          "enum": [
+            "observed",
+            "supported_hypothesis",
+            "inconclusive",
+            "not_evaluated"
+          ],
+          "title": "Evidence Status",
+          "type": "string"
+        },
+        "action_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "attempted",
+                "completed",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action Status"
+        },
+        "origin": {
+          "default": "rule",
+          "enum": [
+            "rule",
+            "model",
+            "rule_and_model"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "observation": {
+          "title": "Observation",
+          "type": "string"
+        },
+        "interpretation": {
+          "title": "Interpretation",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "counter_evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Counter Evidence",
+          "type": "array"
+        },
+        "evidence_unavailable_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Unavailable Reason"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "recommendations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recommendations",
+          "type": "array"
+        },
+        "analyzer_version": {
+          "default": "",
+          "title": "Analyzer Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "category",
+        "title",
+        "severity",
+        "evidence_status",
+        "observation",
+        "interpretation",
+        "confidence"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "PolicyInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "policy_id": {
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "file_name": {
+          "title": "File Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_id",
+        "file_name"
+      ],
+      "title": "PolicyInfo",
+      "type": "object"
+    },
+    "QualityIssue": {
+      "additionalProperties": false,
+      "description": "A trace-quality warning (AL-W codes). Not a finding: it describes the input itself.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Ids",
+          "type": "array"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "QualityIssue",
+      "type": "object"
+    },
+    "RunSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "success",
+            "failure",
+            "unknown"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "outcome_basis": {
+          "title": "Outcome Basis",
+          "type": "string"
+        },
+        "completeness": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ],
+          "title": "Completeness",
+          "type": "string"
+        },
+        "completeness_basis": {
+          "title": "Completeness Basis",
+          "type": "string"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Ms"
+        },
+        "duration_basis": {
+          "title": "Duration Basis",
+          "type": "string"
+        },
+        "ordering_basis": {
+          "title": "Ordering Basis",
+          "type": "string"
+        },
+        "event_type_counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Event Type Counts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "outcome",
+        "outcome_basis",
+        "completeness",
+        "completeness_basis",
+        "duration_ms",
+        "duration_basis",
+        "ordering_basis",
+        "event_type_counts"
+      ],
+      "title": "RunSummary",
+      "type": "object"
+    },
+    "TimelineEntry": {
+      "additionalProperties": false,
+      "description": "A redacted, length-bounded view of one event, for humans and the HTML viewer.",
+      "properties": {
+        "position": {
+          "title": "Position",
+          "type": "integer"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "title": "Event Type",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timestamp"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Actor"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Status"
+        },
+        "parent_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parent Event Id"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Ms"
+        },
+        "input_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Input Excerpt"
+        },
+        "output_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Excerpt"
+        },
+        "arguments_excerpt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Arguments Excerpt"
+        },
+        "finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Finding Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "position",
+        "event_id",
+        "event_type",
+        "label",
+        "timestamp",
+        "actor",
+        "status",
+        "parent_event_id",
+        "duration_ms",
+        "input_excerpt",
+        "output_excerpt",
+        "arguments_excerpt",
+        "finding_ids"
+      ],
+      "title": "TimelineEntry",
+      "type": "object"
+    },
+    "ToolInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "agentlens",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version"
+      ],
+      "title": "ToolInfo",
+      "type": "object"
+    },
+    "TraceInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "trace_id": {
+          "title": "Trace Id",
+          "type": "string"
+        },
+        "file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "File Name"
+        },
+        "source_format": {
+          "title": "Source Format",
+          "type": "string"
+        },
+        "framework": {
+          "title": "Framework",
+          "type": "string"
+        },
+        "event_count": {
+          "title": "Event Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "trace_id",
+        "file_name",
+        "source_format",
+        "framework",
+        "event_count"
+      ],
+      "title": "TraceInfo",
+      "type": "object"
+    },
+    "TraceQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/QualityIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        }
+      },
+      "required": [
+        "issues"
+      ],
+      "title": "TraceQuality",
+      "type": "object"
+    },
+    "Versions": {
+      "additionalProperties": false,
+      "properties": {
+        "trace_schema": {
+          "title": "Trace Schema",
+          "type": "string"
+        },
+        "report_schema": {
+          "default": "1.0",
+          "title": "Report Schema",
+          "type": "string"
+        },
+        "rule_pack": {
+          "title": "Rule Pack",
+          "type": "string"
+        },
+        "policy_format": {
+          "title": "Policy Format",
+          "type": "string"
+        }
+      },
+      "required": [
+        "trace_schema",
+        "rule_pack",
+        "policy_format"
+      ],
+      "title": "Versions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "report_schema_version": {
+      "default": "1.0",
+      "title": "Report Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "$ref": "#/$defs/ToolInfo"
+    },
+    "versions": {
+      "$ref": "#/$defs/Versions"
+    },
+    "analysis": {
+      "$ref": "#/$defs/AnalysisInfo"
+    },
+    "trace": {
+      "$ref": "#/$defs/TraceInfo"
+    },
+    "at_a_glance": {
+      "$ref": "#/$defs/AtAGlance"
+    },
+    "run_summary": {
+      "$ref": "#/$defs/RunSummary"
+    },
+    "trace_quality": {
+      "$ref": "#/$defs/TraceQuality"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "timeline": {
+      "items": {
+        "$ref": "#/$defs/TimelineEntry"
+      },
+      "title": "Timeline",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "tool",
+    "versions",
+    "analysis",
+    "trace",
+    "at_a_glance",
+    "run_summary",
+    "trace_quality",
+    "checks",
+    "findings",
+    "timeline",
+    "limitations"
+  ],
+  "title": "AgentLens report",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

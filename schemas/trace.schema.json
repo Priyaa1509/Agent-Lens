@@ -1,0 +1,234 @@
+{
+  "$defs": {
+    "Event": {
+      "additionalProperties": false,
+      "description": "One normalized event. `source_index` is its 0-based position in the input file.",
+      "properties": {
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "source_index": {
+          "title": "Source Index",
+          "type": "integer"
+        },
+        "event_type": {
+          "enum": [
+            "user_input",
+            "model_call",
+            "tool_call",
+            "tool_result",
+            "retrieval",
+            "handoff",
+            "error",
+            "retry",
+            "final",
+            "unknown"
+          ],
+          "title": "Event Type",
+          "type": "string"
+        },
+        "parent_event_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Event Id"
+        },
+        "timestamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Timestamp"
+        },
+        "raw_timestamp": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Timestamp"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "enum": [
+                "agent",
+                "tool",
+                "user",
+                "system",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actor"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "input": {
+          "default": null,
+          "title": "Input"
+        },
+        "output": {
+          "default": null,
+          "title": "Output"
+        },
+        "tool_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Name"
+        },
+        "tool_arguments": {
+          "default": null,
+          "title": "Tool Arguments"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "enum": [
+                "success",
+                "failure",
+                "pending",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        },
+        "duration_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Ms"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "event_id",
+        "source_index",
+        "event_type"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "TraceSource": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "title": "Format",
+          "type": "string"
+        },
+        "framework": {
+          "default": "unknown",
+          "title": "Framework",
+          "type": "string"
+        },
+        "file_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "File Name"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "title": "TraceSource",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "trace_id": {
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/TraceSource"
+    },
+    "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    }
+  },
+  "required": [
+    "trace_id",
+    "source",
+    "events"
+  ],
+  "title": "AgentLens normalized trace",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

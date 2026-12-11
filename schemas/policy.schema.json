@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "description": "A user-supplied tool policy. Unknown fields are errors, so typos never pass silently.\n\n`allowed_tools` is optional on purpose: `None` means \"no allowlist\", which is\ndifferent from an empty list meaning \"no tools allowed at all\".",
+  "properties": {
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "policy_id": {
+      "title": "Policy Id",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "allowed_tools": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Allowed Tools"
+    },
+    "forbidden_tools": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Forbidden Tools",
+      "type": "array"
+    },
+    "required_tools": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Required Tools",
+      "type": "array"
+    },
+    "expected_order": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Expected Order",
+      "type": "array"
+    },
+    "sensitive_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sensitive Fields",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "policy_id"
+  ],
+  "title": "AgentLens tool policy",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

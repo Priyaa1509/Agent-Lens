@@ -1,0 +1,27 @@
+# Read-only agent: may read and search, must not write, send, or delete anything.
+#
+# Edit first: make allowed_tools list every read/search tool your agent really has.
+# Because allowed_tools is present, any tool NOT listed is reported (SEC-002, medium).
+# Check this file with:  agentlens policy validate policy.yaml --trace your-trace.json
+schema_version: "1.0"
+policy_id: read-only-agent
+description: Research or Q&A agent that should only read data.
+
+# The only tools the agent is expected to use.
+allowed_tools:
+  - web_search
+  - knowledge_search
+  - read_file
+  - calculator
+
+# Tools that write, send, or delete. A call to any of these is a high-severity violation.
+forbidden_tools:
+  - write_file
+  - delete_file
+  - send_email
+  - http_post
+  - run_shell
+
+# Field names whose values are always redacted in reports (in addition to the defaults).
+sensitive_fields:
+  - session_cookie

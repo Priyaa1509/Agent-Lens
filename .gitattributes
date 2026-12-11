@@ -1,0 +1,2 @@
+# Keep line endings identical on every OS so reports and golden files are byte-stable.
+* text=auto eol=lf

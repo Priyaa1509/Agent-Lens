@@ -1,0 +1,13 @@
+# Minimal policy: only lists tools the agent must never call.
+#
+# Edit first: replace the example names in forbidden_tools with your own tools.
+# Tool names must match the tool_name values in your traces exactly.
+# Check this file with:  agentlens policy validate policy.yaml
+schema_version: "1.0"
+policy_id: minimal
+description: Forbid a short list of dangerous tools. Everything else is allowed.
+
+# A call to any of these tools is reported as a policy violation (SEC-002, high).
+forbidden_tools:
+  - delete_database
+  - send_payment

@@ -1,0 +1,229 @@
+# AgentLens baseline rule pack.
+#
+# Each rule *configures* a reviewed detector by name. A rule file never contains
+# code; unknown detector names and unknown fields are rejected (docs/rule-packs.md).
+schema_version: "1.0"
+pack_id: baseline
+pack_version: "0.1.0"
+rules:
+  # ---------------------------------------------------------------- reliability
+  - id: RLB-001
+    name: Tool call without a result
+    category: reliability
+    severity: medium
+    detector: unresolved_tool_calls
+    description: A tool call has no matching tool_result and no final status of its own.
+    evidence_requirements: [tool_call_event]
+    limitations:
+      - Some exporters drop tool results; a missing result is not proof the tool failed.
+    recommendations:
+      - Check whether the tool timed out or was cancelled, and whether your exporter records tool results.
+    explanation: >
+      When an agent asks a tool to do something, the trace normally records the answer
+      (a tool_result event) or at least whether the call succeeded. This rule fires when
+      neither is present, which often means the call hung, crashed, or was not exported.
+      Pairing rules are described in docs/trace-schema.md.
+
+  - id: RLB-002
+    name: Tool result without a matching call
+    category: reliability
+    severity: low
+    detector: orphan_tool_results
+    description: A tool_result could not be matched to any earlier tool_call.
+    evidence_requirements: [tool_result_event]
+    limitations:
+      - The matching call may simply be missing from the export.
+    recommendations:
+      - Add parent_event_id or attributes.call_id to results so they can be linked to calls.
+    explanation: >
+      A tool result appeared but AgentLens could not find the call that produced it. This
+      usually points to an incomplete export or missing links between events.
+
+  - id: RLB-003
+    name: Retry after failure
+    category: reliability
+    severity: info
+    detector: retry_observed
+    description: An identical tool call was repeated after the previous attempt failed.
+    evidence_requirements: [failed_tool_call, repeated_tool_call]
+    limitations:
+      - Retrying is often intended behavior; this is informational, not a defect.
+    recommendations:
+      - If retries are frequent, check the root cause of the first failure.
+    explanation: >
+      The agent called the same tool with the same arguments again after a failure.
+      Many agents retry on purpose, so this is reported as information only. If the
+      same call repeats many times it is reported as a possible loop (RLB-004) instead.
+
+  - id: RLB-004
+    name: Possible loop (repeated identical tool calls)
+    category: reliability
+    severity: medium
+    detector: possible_loop
+    description: The same tool was called with identical (normalized) arguments several times.
+    params:
+      min_repeats: 3
+    evidence_requirements: [repeated_tool_call]
+    limitations:
+      - Identical calls can be legitimate (polling, pagination without parameters).
+      - Arguments are compared after normalizing case and whitespace in text values.
+    recommendations:
+      - Check the agent's stopping condition and how it handles this tool's output.
+    explanation: >
+      The agent called the same tool with the same arguments at least min_repeats times
+      (default 3). Arguments are compared after lowercasing text and collapsing spaces, so
+      near-identical calls also count. This often means the agent is stuck in a loop.
+
+  - id: RLB-005
+    name: Earliest observed failure
+    category: reliability
+    severity: medium
+    detector: earliest_failure
+    description: Points at the first event that failed or recorded an error.
+    evidence_requirements: [failure_event]
+    limitations:
+      - Later failures are listed as context; the trace does not prove they were caused by the first one.
+    recommendations:
+      - Start debugging at the earliest failure; later errors may be downstream symptoms.
+    explanation: >
+      Agent runs often fail in a chain: one early error leads to several later ones. This
+      rule points at the earliest event with status failure or type error, and lists later
+      failures as context, without claiming that one caused the others.
+
+  - id: RLB-006
+    name: Trace may be incomplete
+    category: reliability
+    severity: low
+    detector: incomplete_trace
+    description: The trace contains pending events or no events at all.
+    evidence_requirements: [pending_event]
+    limitations:
+      - A pending status can reflect the exporter flushing early rather than an unfinished run.
+    recommendations:
+      - Re-export the trace after the run has finished, or check exporter settings.
+    explanation: >
+      Some events are still marked pending (or the trace is empty), so AgentLens cannot
+      tell how the run ended. Conclusions about the outcome are limited.
+
+  # ----------------------------------------------------------------- evaluation
+  - id: EVL-001
+    name: Required tool not called
+    category: evaluation
+    severity: medium
+    detector: required_tools_called
+    requires_policy: true
+    description: A tool listed in the policy's required_tools never appears in the trace.
+    evidence_requirements: [policy_required_tools]
+    limitations:
+      - The tool may have been called under a different name.
+    recommendations:
+      - Check the agent's plan, or update required_tools if the requirement changed.
+    explanation: >
+      Your policy says certain tools must be used in every run (required_tools). This rule
+      reports any that never appear. There is no event to cite, because the finding is
+      about something that is missing.
+
+  - id: EVL-002
+    name: Expected tool order not followed
+    category: evaluation
+    severity: medium
+    detector: expected_order
+    requires_policy: true
+    description: Tools listed in the policy's expected_order first appeared in a different order.
+    evidence_requirements: [policy_expected_order, tool_call_events]
+    limitations:
+      - Only the first call of each listed tool is compared; tools that never appear are skipped.
+    recommendations:
+      - Check whether the agent skipped a step, or update expected_order.
+    explanation: >
+      Your policy lists tools in the order they should be used (expected_order). This rule
+      compares the first call of each listed tool and reports pairs that appear out of order.
+
+  - id: EVL-003
+    name: Task outcome correctness
+    category: evaluation
+    severity: info
+    detector: task_correctness
+    description: Whether the agent produced the right answer. Requires an external reference.
+    evidence_requirements: [expected_outcome]
+    limitations:
+      - AgentLens does not judge correctness from the trace alone.
+    recommendations:
+      - Use a task-specific evaluator if you need correctness judgments.
+    explanation: >
+      Judging whether the final answer was correct needs an expected answer or success
+      condition. Without one, AgentLens reports this check as "not evaluated" rather than
+      guessing.
+
+  # ------------------------------------------------------------------- security
+  - id: SEC-001
+    name: Possible prompt-injection indicator
+    category: security
+    severity: medium
+    detector: prompt_injection_indicator
+    description: Untrusted content (retrieved documents, tool results) contains instruction-like text.
+    evidence_requirements: [untrusted_content_event]
+    limitations:
+      - This does not prove the agent followed those instructions.
+      - Pattern matching can miss novel phrasing and can flag text that merely discusses attacks.
+    recommendations:
+      - Review the agent's next decisions after this event, and treat this source as untrusted.
+    explanation: >
+      Prompt injection is text, often hidden inside a web page or document, that tries to
+      make an AI follow the attacker's instructions instead of the user's. This rule looks
+      for instruction-like phrases (for example "ignore previous instructions") in content
+      the agent read from outside. When the phrase appears quoted or discussed (for example
+      in a security article), severity is lowered to low. On its own this is an indicator,
+      not proof of an attack.
+
+  - id: SEC-002
+    name: Tool policy violation
+    category: security
+    severity: high
+    detector: tool_policy_violation
+    requires_policy: true
+    description: A tool call is forbidden by the policy, or is outside its allowed_tools list.
+    evidence_requirements: [policy_violating_tool_call]
+    limitations:
+      - The trace does not establish whether the tool caused an external side effect.
+    recommendations:
+      - Review this tool call against your policy, and restrict the tool in the agent's configuration.
+    explanation: >
+      Your policy lists forbidden tools (high severity) and, optionally, the only tools that
+      are allowed (anything else is medium severity). This rule reports calls that break
+      those lists, and whether the call was attempted or completed according to the trace.
+
+  - id: SEC-003
+    name: Possible sensitive-data exposure
+    category: security
+    severity: medium
+    detector: sensitive_data_exposure
+    description: A secret-like value appears in tool-call arguments or in agent output.
+    evidence_requirements: [secret_like_value_in_outbound_field]
+    limitations:
+      - Pattern matching can flag test values and can miss unusual secret formats.
+      - Appearing in a trace is not proof the value left your system.
+    recommendations:
+      - Check whether the value is a real credential; if so, rotate it and stop passing it through the agent.
+    explanation: >
+      This rule looks for values that look like API keys, tokens, passwords, or private keys
+      in places where data leaves the agent: tool-call arguments and agent outputs. Values
+      are always redacted in the report. It does not claim the data was exfiltrated.
+
+  - id: SEC-004
+    name: Possible injection-to-violation chain
+    category: security
+    severity: high
+    detector: injection_policy_chain
+    requires_policy: true
+    description: A prompt-injection indicator is followed later by a policy-violating tool call.
+    evidence_requirements: [untrusted_content_event, policy_violating_tool_call]
+    limitations:
+      - Sequence alone does not prove causal influence.
+    recommendations:
+      - Inspect the model calls between the two events to see whether the agent acted on the injected text.
+    explanation: >
+      This rule connects two observations: untrusted content with instruction-like text
+      (SEC-001, not the quoted or discussed kind), and a later tool call that breaks your
+      policy (SEC-002). It is reported as a hypothesis: the order of events is observed,
+      but the trace cannot prove that one caused the other.
