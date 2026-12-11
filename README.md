@@ -80,9 +80,12 @@ python -m pip install -e ".[server]"
 agentlens serve --open          # http://127.0.0.1:8000/   (API docs: /api/docs)
 ```
 
-Drop in a trace (or pick a bundled sample for any format) and see the format detection, the
-findings, the timeline, and download reports, a converted trace, or a sanitized copy. The UI
-is a static client of a FastAPI backend (`/api/v1/...`), which wraps a UI-independent
+The app has a left sidebar (Analyze, Runs, Formats, Rules, Policies). Drop in a trace or pick a
+bundled sample for any format, follow the five-stage pipeline (read, detect, normalize, check,
+report), and land on a run page with an Overview of charts, a "Needs attention" list, and tabs
+for findings, timeline, checks, trace quality, and format detection. Toasts and dialogs flag
+anything that needs attention, and you can download reports, a converted trace, or a sanitized
+copy. The UI is a static client of a FastAPI backend (`/api/v1/...`), which wraps a UI-independent
 service layer, so every feature can be tested over HTTP or called directly in Python.
 Nothing is stored, and the server binds to localhost. See [docs/api.md](docs/api.md).
 

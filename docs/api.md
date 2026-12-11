@@ -29,6 +29,24 @@ agentlens serve --no-ui           # API only
 - **Nothing is stored.** Uploads are analyzed in memory and discarded. The server binds to
   127.0.0.1 unless you pass `--host`, and it warns you when you do.
 
+## The web app
+
+MLflow-style layout: a left sidebar and one task per page.
+
+| Page | What it does |
+|---|---|
+| **Analyze** | Three numbered steps: choose a trace (drop a file or pick a bundled sample), set options (format, policy), then follow the **pipeline**: Read file, Detect format, Validate and normalize, Run checks, Build report. Each stage shows its result and timing; a failure stops the pipeline and shows the four-part error. |
+| **Runs** | This tab's analyses (kept in memory only). The sidebar lists the latest runs. |
+| **Run page** | Header with format, outcome, and policy tags; actions (re-run with a policy, download, share, delete). Tabs: **Overview** (stat cards, "Needs attention" list, severity donut, findings by rule and category, check results, event types, run-at-a-glance strip, how the file was read), Findings, Timeline, Checks, Trace quality, Format detection, Details. Every chart segment is clickable and opens the matching filtered tab. |
+| **Formats / Rules / Policies** | Searchable format catalog with "analyze the sample" buttons, the rule pack with explanations, and policy templates with a validator. |
+
+Attention pop-ups: toasts for results and errors (errors stay until dismissed), and a dialog
+when an analysis has high or critical findings. Sharing actions warn that redaction is best-effort.
+
+Routes: `#/analyze`, `#/runs`, `#/runs/<id>?tab=findings`, `#/formats`, `#/rules`, `#/policies`.
+Everything except the offline HTML report (which has the same Overview tab) lives in
+`src/agentlens/webui/`: `index.html`, `app.js`, `ui.js`, `charts.js`, `report-view.js`, two CSS files.
+
 ## Endpoints (`/api/v1`)
 
 | Method | Path | Body (multipart) | Returns |

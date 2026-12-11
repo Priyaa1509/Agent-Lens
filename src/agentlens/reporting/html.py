@@ -41,7 +41,9 @@ def report_rules_payload() -> dict[str, dict[str, str]]:
 def render_html(report: Report) -> str:
     webui = resources.files("agentlens.webui")
     css = webui.joinpath("report-view.css").read_text(encoding="utf-8")
-    js = webui.joinpath("report-view.js").read_text(encoding="utf-8")
+    js = "\n".join(
+        webui.joinpath(name).read_text(encoding="utf-8") for name in ("charts.js", "report-view.js")
+    )
     assert "</script" not in js.lower() and "</style" not in css.lower()
     payload = {"report": report.model_dump(mode="json"), "rules": report_rules_payload()}
     template = (

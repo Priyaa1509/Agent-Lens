@@ -269,3 +269,14 @@ AgentDebugX's offline importers (MIT); the OTLP adapter is written from public s
   and compare the JSON with what the UI shows.
 - Edit a copy of `openai-chat-tools.json`: remove the `tool` messages and re-analyze. Which
   rule fires now, and why?
+
+### Web UI redesign (sidebar app)
+- **Router:** `app.js` reads `location.hash` (`#/runs/r1?tab=findings`) and draws one page function per route.
+  Because pages are plain functions, there is no framework and no build step.
+- **Pipeline stepper:** `runPipeline` calls `/detect` (stages 1 to 3) and then `/analyze` (stage 4). Each stage
+  is held on screen for at least about 0.25 s so you can follow the sequence. That delay is cosmetic; the
+  details and timings shown are real.
+- **`--k` color variable:** a class such as `k-high` sets one CSS variable that swatches, bars, donut arcs,
+  badges, and card borders all read. Dark mode only changes the token values.
+- **Charts** (`charts.js`) are small SVG/CSS functions with tooltips and clickable legends; nothing is downloaded.
+- **Try:** open a run, click the "high" slice of the severity donut, and notice it opens Findings filtered to high.

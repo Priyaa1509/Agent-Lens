@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import jsonschema
 import pytest
@@ -257,3 +258,48 @@ def test_service_layer_is_usable_without_http():
     result = service.analyze(content, "lg.json", policy_template="read-only-agent")
     assert result.report.analysis.policy.policy_id == "read-only-agent"
     assert service.render(result, "md").startswith("# AgentLens report")
+
+
+# ---------------------------------------------------------------- web app structure
+def _webui(name: str) -> str:
+    from importlib import resources
+
+    return resources.files("agentlens.webui").joinpath(name).read_text(encoding="utf-8")
+
+
+def test_ui_assets_referenced_by_index_are_served(client):
+    import re
+
+    html = _webui("index.html")
+    refs = re.findall(r'(?:src|href)="([a-z\-]+\.(?:js|css))"', html)
+    assert {"app.js", "ui.js", "charts.js", "report-view.js", "app.css", "report-view.css"} <= set(
+        refs
+    )
+    for ref in refs:
+        assert client.get(f"/{ref}").status_code == 200, ref
+
+
+def test_ui_is_compatible_with_a_strict_csp():
+    """No inline styles or scripts, and no HTML injection sinks, anywhere in the UI sources."""
+    html = _webui("index.html")
+    assert "style=" not in html and "<style" not in html and "onclick=" not in html
+    assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html)  # only external scripts
+    for name in ("app.js", "ui.js", "charts.js", "report-view.js"):
+        source = _webui(name)
+        for sink in (
+            ".innerHTML",
+            "outerHTML",
+            "insertAdjacentHTML",
+            "document.write",
+            "eval(",
+            "new Function",
+        ):
+            assert sink not in source, (name, sink)
+        assert 'setAttribute("style"' not in source and "'style'" not in source, name
+
+
+def test_every_ui_route_is_a_real_page():
+    source = _webui("app.js")
+    for view in ("analyze", "runs", "formats", "rules", "policies"):
+        assert f'data-route="{view}"' in _webui("index.html")
+        assert view in source

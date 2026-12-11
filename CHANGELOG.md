@@ -15,7 +15,7 @@ trace schema 1.0, report schema 1.1, rule-pack format 1.0, policy format 1.0.
 - `agentlens.service`: UI-independent service layer (detect, analyze, convert, sanitize, ...).
 - FastAPI backend under `/api/v1` (`agentlens serve`, optional `[server]` extra) with
   `create_app()` for testing.
-- Web UI: a static client with upload/samples, format detection, report view, and downloads.
+- Web UI: a sidebar app (Analyze, Runs, Formats, Rules, Policies) with a five-stage pipeline stepper, a run page with an Overview tab (stat cards, attention list, charts), toast notifications, and attention dialogs.
 - `agentlens adapters`, `agentlens convert`; bundled samples for every format.
 - Warning code AL-W021 (adapter note).
 
@@ -23,7 +23,7 @@ trace schema 1.0, report schema 1.1, rule-pack format 1.0, policy format 1.0.
 - Report schema 1.0 -> **1.1**: added `analysis.detection` (additive; no fields removed).
 - The prompt-injection indicator (SEC-001) also scans the output recorded on a self-contained
   tool call, since that output is external content.
-- HTML report and web UI share one renderer (`webui/report-view.js`), which gains a Format detection tab.
+- HTML report and web UI share one renderer (`webui/report-view.js`, `charts.js`); the report now opens on an Overview tab and has a Format detection tab.
 
 ## [0.1.0] - 2026-12-11 (unreleased)
 
