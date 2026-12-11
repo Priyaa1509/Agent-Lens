@@ -1,0 +1,58 @@
+# AgentLens composite action (PRD CI-005).
+# Status: follows the GitHub composite-action format; not yet exercised in a real workflow run.
+name: AgentLens trace analysis
+description: Analyze saved AI-agent traces with AgentLens, upload the reports, and fail on a severity threshold.
+inputs:
+  traces:
+    description: Space-separated trace files (.json or .jsonl).
+    required: true
+  policy:
+    description: Optional policy YAML file.
+    required: false
+    default: ""
+  fail-on:
+    description: Fail the job if any finding is at or above this severity (info, low, medium, high, critical). Empty = never fail on findings.
+    required: false
+    default: "high"
+  agentlens-spec:
+    description: pip install spec for AgentLens (defaults to installing from this action's repository).
+    required: false
+    default: ""
+  python-version:
+    description: Python version to use.
+    required: false
+    default: "3.12"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install AgentLens
+      shell: bash
+      env:
+        SPEC: ${{ inputs.agentlens-spec }}
+      run: |
+        if [ -n "$SPEC" ]; then python -m pip install "$SPEC"; else python -m pip install "${GITHUB_ACTION_PATH}/../.."; fi
+    - name: Analyze traces
+      shell: bash
+      env:
+        TRACES: ${{ inputs.traces }}
+        POLICY: ${{ inputs.policy }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        NO_COLOR: "1"
+      run: |
+        status=0
+        for trace in $TRACES; do
+          args=(analyze "$trace" --output-dir agentlens-reports --force)
+          [ -n "$POLICY" ] && args+=(--policy "$POLICY")
+          [ -n "$FAIL_ON" ] && args+=(--fail-on "$FAIL_ON")
+          agentlens "${args[@]}" || { code=$?; [ "$code" -gt "$status" ] && status=$code; }
+        done
+        exit $status
+    - name: Upload reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: agentlens-reports
+        path: agentlens-reports/
